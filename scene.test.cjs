@@ -33,5 +33,7 @@ test('turning stars off does not move the mountains', () => {
 });
 test('the published example can be regenerated', () => {
   const art = render({seed:'Crimson',theme:'ember',moon:96,gate:false});
-  assert.equal(fs.readFileSync(path.join(__dirname,'example.svg'),'utf8'),art);
+  const saved = fs.readFileSync(path.join(__dirname, 'example.svg'), 'utf8');
+  // GitHub's editor may append a single line ending to a text file.
+  assert.equal(saved.replace(/\r?\n$/, ''), art);
 });
