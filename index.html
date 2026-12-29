@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yoru · Landscape studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ecebf5;background:#101019;font:15px/1.5 system-ui,sans-serif;--line:#383544;--purple:#d2b6ff}main{width:min(1180px,93%);margin:0 auto 42px}
+header,section,nav,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:22px 0;justify-content:space-between}h1{font:normal 32px/1.1 Georgia,serif;letter-spacing:-1px;margin:0}
+h1 span{color:var(--purple)}button,input{font:inherit;color:inherit;accent-color:#cba5ff}
+button,input[type=text]{background:#201f2d;border:1px solid var(--line);border-radius:9px;padding:10px 15px}button{cursor:pointer;font-weight:550}
+button:hover{border-color:#c6abf1}button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+button.primary{background:#d4bcff;color:#271936;border-color:transparent}#art{overflow:hidden;border:1px solid var(--line);border-radius:15px}
+#art svg{width:100%;height:auto;display:block}label,legend{font-size:14px;font-weight:550}input[type=text]{width:100%;margin-top:7px}
+small,#notice{color:#b6adc8}#notice{font-size:14px}fieldset{border:0;margin:0;padding:0}
+.options{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:23px;margin-top:20px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+#themes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0}#themes button{font-size:14px;font-weight:450;text-align:left;padding:10px 8px}
+#themes button:before{content:"";background:linear-gradient(120deg,var(--sky),var(--sun));display:inline-block;width:17px;height:17px;border-radius:50%;vertical-align:-4px;margin-right:8px}
+#themes [aria-pressed=true]{border-color:#d3b3ff;background:#352a45}
+.bar{justify-content:space-between;margin:12px 0 4px}input[type=range]{display:block;width:100%;margin:13px 0 0}section label{display:flex;align-items:center;gap:5px}input[type=checkbox]{width:16px;height:16px}
+@media(max-width:780px){.options{grid-template-columns:1fr 1fr}.stack:last-child{grid-column:1/-1;grid-template-columns:1fr 1fr}header{gap:10px}nav{gap:6px}button{padding:9px 12px;font-size:14px}}
+@media(max-width:530px){.options{display:flex;flex-direction:column}.stack:last-child{display:flex;flex-direction:column}#notice{font-size:12px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span>✦</span> Yoru</h1>
+<nav aria-label="Actions"><button id="mix">Shuffle</button><button id="export" class="primary">Save SVG ↓</button></nav></header>
+<div id="art" aria-label="Generated landscape"></div>
+<div class="bar"><small>1600 × 450 · Vector banner</small><span id="notice" role="status"></span><button id="reset">Reset</button></div>
+<div class="options">
+<div class="stack">
+<fieldset><legend>Palette</legend><div id="themes"></div></fieldset>
+<section aria-label="Details"><label><input type="checkbox" id="gate" checked> Shrine gate</label><label><input type="checkbox" id="stars" checked> Stars</label></section>
+</div>
+<div class="stack">
+<label>Scene seed<input id="seed" type="text" maxlength="32" value="loki" autocomplete="off"></label>
+<label>Moon radius · <output for="moon" id="radius">88</output><input type="range" id="moon" min="34" max="119" value="88"></label>
+</div>
+<div class="stack">
+<label>Heading<input id="heading" type="text" maxlength="24" placeholder="Leave empty for scenery only" value="Ichinose Loki"></label>
+<label>Tagline<input id="tagline" type="text" maxlength="42" value="Creative coding  /  Web tools"></label>
+</div>
+</div>
+</main>
+<script src="scene.js"></script>
+<script>
+const el = id => document.getElementById(id);
+let theme = 'wisteria';
+let svg;
+function paint() {
+  svg = Yoru.render({
+    theme, seed: el('seed').value, title: el('heading').value,
+    subtitle: el('tagline').value, gate: el('gate').checked,
+    stars: el('stars').checked, moon: el('moon').value
+  });
+  el('radius').value = el('moon').value;
+  el('art').innerHTML = svg;
+  el('notice').textContent = '';
+  for (const b of el('themes').children)
+    b.setAttribute('aria-pressed',String(b.dataset.name === theme));
+}
+for (const [name,palette] of Object.entries(Yoru.palettes)) {
+  const b=document.createElement('button');
+  b.dataset.name=name;
+  b.textContent=name[0].toUpperCase()+name.slice(1);
+  b.style.setProperty('--sky',palette[2]);
+  b.style.setProperty('--sun',palette[4]);
+  b.onclick=()=>{theme=name;paint()};
+  el('themes').append(b);
+}
+document.querySelectorAll('input').forEach(field=>field.addEventListener('input',paint));
+el('mix').onclick=()=>{el('seed').value=Math.random().toString(36).slice(2,10);paint()};
+el('reset').onclick=()=>{
+  for(const field of document.querySelectorAll('input')){
+    if(field.type==='checkbox')field.checked=field.defaultChecked;
+    else field.value=field.defaultValue;
+  }
+  theme='wisteria';
+  paint();
+};
+el('export').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+  link.download='yoru-'+theme+'.svg';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  el('notice').textContent='SVG ready · Check your downloads';
+};
+paint();
+</script>
+</body>
+</html>
