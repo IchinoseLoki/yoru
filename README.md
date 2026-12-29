@@ -1,41 +1,61 @@
 # Yoru
 
-![Example of a warm sunset scene with a mountain lake](./example.svg)
+![Sunset over a mountain lake, made with the Ember palette](./example.svg)
 
-Yoru turns a short word into a night sky, layered mountains and reflections on a lake. The same seed always brings back the same landscape. Try the **loki** seed with the **Wisteria** palette to recreate my GitHub banner, then save your own scene as an SVG.
+Yoru turns a word into a mountain landscape. Change the word to move the ridges and trees, or keep it and change the colors. When you like the view, save it as a banner.
 
-## Try it
+## Make the sunset above
 
-1. Choose **Code → Download ZIP**, then extract the folder.
-2. Open `index.html` in a recent desktop browser. Leave `scene.js` next to it.
-3. Change the seed or choose **Shuffle**. Pick a palette and adjust the moon.
-4. Clear both text fields for a landscape without lettering. Choose **Save SVG** to download a 1600 × 450 vector image.
+1. [Download Yoru](https://github.com/IchinoseLoki/yoru/archive/refs/heads/main.zip) and unzip it. Double-click `index.html` inside the extracted folder. It opens in your browser and works offline.
+2. Under **Palette**, choose **Ember**. In **Scene seed**, type `Crimson` with a capital C.
+3. Set **Moon radius** to **96**. Turn off **Shrine gate** and leave **Stars** on.
+4. Clear both **Heading** and **Tagline**. You should now see the sunset above with no text over it.
+5. Click **Save SVG**. Look for `yoru-ember.svg` in your downloads. You can open it in a browser to see the finished 1600 × 450 banner.
 
-No account, dependencies or network access are required. The exported file uses system fonts, so lettering can vary slightly across devices.
+## Make it yours
 
-## How it works
+Try changing just the palette to **Lagoon**. The sky and lake change color, but the mountains stay put. Click **Shuffle** to generate a different landscape.
 
-`scene.js` builds an SVG from paths and reusable tree and star shapes. Each ridge starts with a few points. Subdividing the segments and nudging their midpoints creates smaller slopes. Separate random sequences keep the terrain steady when stars are toggled. The seed controls the geometry, while the palette controls the light.
+If you want to come back to a scene, copy the seed and note the other settings. Capital letters matter. **Reset** brings back the original purple scene.
 
-The same renderer works in Node.js. Run this in the project folder to reproduce the example.
+**Blank preview?** Make sure you extracted the whole ZIP and that `scene.js` is still beside `index.html`.
+
+<details>
+<summary><strong>Generate the same image from JavaScript</strong></summary>
+
+With [Node.js](https://nodejs.org/en/download) 20 or newer installed, save the following as `sunset.cjs` next to `scene.js`.
 
 ```js
 const fs = require('node:fs');
 const Yoru = require('./scene.js');
-const svg = Yoru.render({ seed: 'Crimson', theme: 'ember', moon: 96, gate: false });
-fs.writeFileSync('landscape.svg', svg);
+
+const image = Yoru.render({
+  seed: 'Crimson',
+  theme: 'ember',
+  moon: 96,
+  gate: false
+});
+
+fs.writeFileSync('landscape.svg', image);
 ```
 
-### Settings
+Open a terminal in that folder and run `node sunset.cjs`. It writes `landscape.svg` to the same folder, replacing any previous file with that name.
 
-| Option | Values |
+| Setting | What it changes |
 | --- | --- |
-| `theme` | `wisteria`, `ember`, `lagoon` or `cobalt` |
-| `seed` | Text, initially `loki` |
-| `moon` | Radius from 34 to 119 |
-| `gate`, `stars` | Boolean switches, both on by default |
-| `title`, `subtitle` | Optional text. Short headings fit best. |
+| `seed` | The landscape. The default is `loki`. |
+| `theme` | The colors. Choose `wisteria`, `ember`, `lagoon` or `cobalt`. |
+| `moon` | The moon's radius, from 34 to 119. |
+| `gate` and `stars` | Set either to `false` to hide it. |
+| `title` and `subtitle` | Optional lettering. Fonts can look different across devices. |
 
-## Checks
+</details>
 
-Run `node --test scene.test.cjs` with Node 20 or newer. Tests cover repeatability, input handling, toggles and the example file.
+<details>
+<summary><strong>How the landscape is drawn and tested</strong></summary>
+
+[The renderer](./scene.js) starts a ridge with a few points and inserts smaller slopes between them. Stars use their own sequence of random numbers so toggling them never moves the terrain.
+
+Run `node --test scene.test.cjs` in the project folder. You should see six passing tests. One recreates the sunset and compares it with `example.svg`.
+
+</details>
