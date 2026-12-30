@@ -1,12 +1,14 @@
 # Yoru
 
-![Sunset over a mountain lake, made with the Ember palette](./example.svg)
+**[Run online →](https://ichinoseloki.github.io/yoru/)** &nbsp; · &nbsp; **[Download ZIP ↓](https://github.com/IchinoseLoki/yoru/archive/refs/heads/main.zip)**
+
+[![Sunset over a mountain lake, made with the Ember palette](./example.svg)](https://ichinoseloki.github.io/yoru/)
 
 Yoru turns a word into a mountain landscape. Change the word to move the ridges and trees, or keep it and change the colors. When you like the view, save it as a banner.
 
 ## Make the sunset above
 
-1. [Download Yoru](https://github.com/IchinoseLoki/yoru/archive/refs/heads/main.zip) and unzip it. Double-click `index.html` inside the extracted folder. It opens in your browser and works offline.
+1. [Open Yoru](https://ichinoseloki.github.io/yoru/). A purple mountain scene appears.
 2. Under **Palette**, choose **Ember**. In **Scene seed**, type `Crimson` with a capital C.
 3. Set **Moon radius** to **96**. Turn off **Shrine gate** and leave **Stars** on.
 4. Clear both **Heading** and **Tagline**. You should now see the sunset above with no text over it.
@@ -18,7 +20,7 @@ Try changing just the palette to **Lagoon**. The sky and lake change color, but 
 
 If you want to come back to a scene, copy the seed and note the other settings. Capital letters matter. **Reset** brings back the original purple scene.
 
-**Blank preview?** Make sure you extracted the whole ZIP and that `scene.js` is still beside `index.html`.
+**Prefer the ZIP?** Extract the folder and open `index.html` in your browser. Keep `scene.js` beside it.
 
 <details>
 <summary><strong>Generate the same image from JavaScript</strong></summary>
